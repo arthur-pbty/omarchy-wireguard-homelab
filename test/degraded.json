@@ -1,0 +1,45 @@
+{
+ "uplink": true,
+ "connections": [
+  {
+   "name": "home",
+   "uuid": "3f1c2a9e-5b7d-4c21-9a3e-2d8f6b1e4c70",
+   "active": true,
+   "device": "home",
+   "address": [
+    "10.8.0.2/32"
+   ],
+   "dns": [
+    "10.0.0.53"
+   ],
+   "endpoint": "vpn.example.org:51820",
+   "allowedIps": [
+    "10.0.0.0/24",
+    "10.8.0.0/24"
+   ],
+   "autoconnect": false,
+   "rx": 734003200,
+   "tx": 125829120
+  },
+  {
+   "name": "office",
+   "uuid": "8a2e4d6b-1c3f-4e5a-b7d9-0f2c4e6a8b1d",
+   "active": false,
+   "device": "",
+   "address": [
+    "10.20.0.5/32"
+   ],
+   "dns": [],
+   "endpoint": "office.example.com:51820",
+   "allowedIps": [
+    "10.20.0.0/16"
+   ],
+   "autoconnect": false,
+   "rx": 0,
+   "tx": 0
+  }
+ ],
+ "probe": "10.0.0.53",
+ "reachable": false,
+ "latencyMs": null
+}

@@ -1,0 +1,108 @@
+{
+  "schemaVersion": 1,
+  "id": "arthur-pbty.wireguard",
+  "name": "WireGuard Homelab",
+  "version": "1.0.0",
+  "author": "Arthur Puechberty",
+  "license": "MIT",
+  "description": "WireGuard for reaching your homelab, through NetworkManager: connects once Wi-Fi is up, checks the homelab answers, restarts a dead tunnel, live traffic graph, imports .conf files. No root.",
+  "kinds": [
+    "bar-widget"
+  ],
+  "entryPoints": {
+    "barWidget": "BarWidget.qml"
+  },
+  "barWidget": {
+    "displayName": "WireGuard Homelab",
+    "description": "Shield icon for your NetworkManager WireGuard profiles. Left click: homelab ping, address, server, networks, traffic graph, other profiles, import .conf files. Right click connects or disconnects.",
+    "category": "Network",
+    "aliases": [
+      "vpn",
+      "wireguard",
+      "wg",
+      "homelab",
+      "tunnel"
+    ],
+    "allowMultiple": false,
+    "defaultSection": "right",
+    "defaults": {
+      "connection": "",
+      "probeHost": "",
+      "refreshIntervalSec": 15,
+      "barLabel": "none",
+      "autoConnect": "On",
+      "notifications": "On",
+      "recoverAfterSec": 90
+    },
+    "schema": [
+      {
+        "key": "connection",
+        "type": "string",
+        "label": "WireGuard profile",
+        "description": "NetworkManager profile the icon controls. Blank uses the active one, else the first WireGuard profile.",
+        "defaultValue": ""
+      },
+      {
+        "key": "probeHost",
+        "type": "string",
+        "label": "Homelab host to ping",
+        "description": "Checked through the tunnel to tell whether the homelab answers. Blank uses the profile's DNS server.",
+        "defaultValue": ""
+      },
+      {
+        "key": "refreshIntervalSec",
+        "type": "integer",
+        "label": "Refresh interval (seconds)",
+        "description": "Every 2 seconds while the card is open.",
+        "min": 5,
+        "max": 600,
+        "step": 5,
+        "defaultValue": 15
+      },
+      {
+        "key": "barLabel",
+        "type": "enum",
+        "label": "Text next to the icon",
+        "options": [
+          "none",
+          "name",
+          "latency"
+        ],
+        "defaultValue": "none"
+      },
+      {
+        "key": "autoConnect",
+        "type": "enum",
+        "label": "Connect automatically",
+        "description": "Brings the profile up as soon as Wi-Fi or Ethernet is connected (never before, so the server name resolves). A manual disconnect is respected until you connect again or log in again.",
+        "options": [
+          "On",
+          "Off"
+        ],
+        "defaultValue": "On"
+      },
+      {
+        "key": "recoverAfterSec",
+        "type": "integer",
+        "label": "Restart a dead tunnel after (seconds)",
+        "description": "When the tunnel is up but the homelab host has not answered for this long, the profile is restarted so its server name is resolved again (dynamic DNS). Retries back off up to 30 minutes. 0 turns it off.",
+        "min": 0,
+        "max": 1800,
+        "step": 30,
+        "defaultValue": 90
+      },
+      {
+        "key": "notifications",
+        "type": "enum",
+        "label": "Notifications",
+        "description": "When the tunnel drops or comes up on its own, and when the homelab stops answering.",
+        "options": [
+          "On",
+          "Off"
+        ],
+        "defaultValue": "On"
+      }
+    ]
+  },
+  "homepage": "https://github.com/arthur-pbty/omarchy-wireguard-homelab"
+}
