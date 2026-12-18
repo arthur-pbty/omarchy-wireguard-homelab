@@ -13,7 +13,8 @@ a tunnel that is stuck on an old address.
   disconnected, and a red alert when the tunnel is up but the homelab host does
   not answer.
 - **Right click** connects or disconnects. **Left click** opens a card with:
-  - the homelab host's ping, your tunnel address, the server, routed networks and DNS
+  - the homelab host's ping, sent through the profile's own interface (shown as
+    unknown when the host is not routed through the tunnel), your tunnel address, the server, routed networks and DNS
     (click the address or server to copy it);
   - total traffic and a **live speed graph** over the last 5 minutes
     (hover it to read any moment);
@@ -42,12 +43,10 @@ a tunnel that is stuck on an old address.
 
 ## Install
 
-From the marketplace, or by hand:
+From the marketplace, or with:
 
 ```sh
-git clone https://github.com/arthur-pbty/omarchy-wireguard-homelab \
-  ~/.config/omarchy/plugins/arthur-pbty.wireguard
-omarchy bar put arthur-pbty.wireguard --section right
+omarchy plugin add https://github.com/arthur-pbty/omarchy-wireguard-homelab --enable
 ```
 
 Then import a WireGuard config: put the `.conf` file in your Downloads folder,

@@ -1,12 +1,15 @@
 #!/usr/bin/env bash
 # Prints one JSON object describing every NetworkManager WireGuard profile.
 # No root needed: everything comes from nmcli and /sys/class/net.
-#   status.sh [probe-host]
+#   status.sh [probe-host] [profile-name]
 # probe-host: address pinged through the tunnel to check the homelab answers.
-# Blank uses the first DNS server of the active profile.
+#   Blank uses the first DNS server of the selected profile.
+# profile-name: the profile the widget controls. Blank selects the active
+#   profile, else the first one (the same rule as Wg.primary in the widget).
 set -u
 export LC_ALL=C
 probe=${1:-}
+wanted=${2:-}
 
 json_conns='[]'
 while IFS= read -r line; do
@@ -45,24 +48,28 @@ while IFS= read -r line; do
            autoconnect:($auto=="yes"), rx:$rx, tx:$tx}]' <<<"$json_conns")
 done < <(timeout 10 nmcli -t -f NAME,TYPE,ACTIVE,UUID con show 2>/dev/null)
 
-# Reachability through the first active tunnel.
+# Reachability of the selected profile, through its own interface only.
+# The result is "unknown" (null) unless the tunnel is up, its interface
+# exists, and the kernel routes the probe host through that interface.
+sel=$(jq -c --arg w "$wanted" '
+  (if $w != "" then map(select(.name == $w))[0] else null end)
+  // map(select(.active))[0] // .[0] // empty' <<<"$json_conns")
+dev=$(jq -r '.device // empty' <<<"${sel:-null}")
 target=$probe
-if [ -z "$target" ]; then
-  target=$(jq -r '[.[] | select(.active)][0].dns[0] // empty' <<<"$json_conns")
-fi
+[ -n "$target" ] || target=$(jq -r '.dns[0] // empty' <<<"${sel:-null}")
 latency=null
 reachable=null
-if [ -n "$target" ] && jq -e 'any(.[]; .active)' <<<"$json_conns" >/dev/null; then
-  if [[ "$target" =~ ^[A-Za-z0-9.:-]+$ ]]; then
-    out=$(ping -n -c1 -W2 -- "$target" 2>/dev/null)
-    if [ $? -eq 0 ]; then
-      reachable=true
-      latency=$(sed -n 's/.*time=\([0-9.]*\).*/\1/p' <<<"$out" | head -1)
-      [ -n "$latency" ] || latency=null
-    else
-      reachable=false
-    fi
-  fi
+if [ -n "$dev" ] && [ -n "$target" ] && [[ "$target" =~ ^[A-Za-z0-9.:-]+$ ]] \
+   && [ -e "/sys/class/net/$dev" ] \
+   && timeout 5 ip route get "$target" 2>/dev/null | head -1 | grep -qw "dev $dev"; then
+  out=$(timeout 5 ping -n -c1 -W2 -I "$dev" -- "$target" 2>/dev/null)
+  case $? in
+    0) reachable=true
+       latency=$(sed -n 's/.*time=\([0-9.]*\).*/\1/p' <<<"$out" | head -1)
+       [ -n "$latency" ] || latency=null ;;
+    1) reachable=false ;;     # sent, no reply
+    *) reachable=null ;;      # could not send: unknown, never "down"
+  esac
 fi
 
 # Is a real uplink (wifi or ethernet) connected? The tunnel is only brought up

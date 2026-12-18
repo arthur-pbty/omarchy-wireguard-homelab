@@ -28,7 +28,15 @@ fi
 
 out=$(timeout 30 nmcli connection import type wireguard file "$file" 2>&1) || { echo "$out" >&2; exit 1; }
 uuid=$(grep -oE '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}' <<<"$out" | head -1)
-if [ -n "$uuid" ]; then
-  timeout 10 nmcli connection modify uuid "$uuid" connection.autoconnect no >/dev/null 2>&1
-fi
+
+# The import itself succeeded; make sure the autoconnect safeguard holds and
+# say so plainly when it does not (exit 4: imported, but needs a manual step).
+partial() {
+  echo "imported \"$name\", but NetworkManager autoconnect could not be turned off: run" \
+       "nmcli connection modify \"$name\" connection.autoconnect no" >&2
+  exit 4
+}
+[ -n "$uuid" ] || partial
+timeout 10 nmcli connection modify uuid "$uuid" connection.autoconnect no >/dev/null 2>&1 || partial
+[ "$(timeout 10 nmcli -g connection.autoconnect connection show uuid "$uuid" 2>/dev/null)" = no ] || partial
 printf '%s\n' "$name"

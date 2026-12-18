@@ -72,7 +72,7 @@ BarWidget {
 
   function refresh() {
     if (poll.running || previewFile !== "") return
-    poll.command = ["timeout", "30", script("status.sh"), probeHost]
+    poll.command = ["timeout", "30", script("status.sh"), probeHost, wantedName]
     poll.running = true
   }
 
